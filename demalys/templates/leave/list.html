@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Демалыс өтінімдері{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">ДЕМАЛЫС ПОРТАЛЫ</p>
+    <h1>{% if manager %}Демалыс өтінімдері{% else %}Менің өтінімдерім{% endif %}</h1>
+    <p>{% if manager %}Қызметкерлердің өтінімдерін қарап, шешім қабылдаңыз.{% else %}Демалыс күндерін таңдап, өтінімнің күйін бақылаңыз.{% endif %}</p>
+  </div>
+  {% if can_create and balances %}<a class="button hero-button" href="{% url 'leave:create' %}"><span aria-hidden="true">＋</span> Жаңа өтінім</a>{% endif %}
+</section>
+
+<dl class="stats">
+  <div class="card stat"><dt>Барлығы</dt><dd>{{ total }}</dd></div>
+  <div class="card stat"><dt><span class="dot working"></span> Қаралуда</dt><dd>{{ pending }}</dd></div>
+  <div class="card stat"><dt><span class="dot closed"></span> Бекітілді</dt><dd>{{ approved }}</dd></div>
+  <div class="card stat"><dt><span class="dot rejected"></span> Қабылданбады</dt><dd>{{ rejected }}</dd></div>
+</dl>
+{% if can_create %}
+  <h2>Демалыс қалдығы</h2>
+  <ul class="balance-list">
+    {% for balance in balances %}
+      <li>{{ balance.leave_type }} · <strong>{{ balance.remaining_days }} күн</strong></li>
+    {% empty %}
+      <li>Өтінім жіберу үшін әкімші демалыс қалдығын тіркеуі керек.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<section class="card listing" aria-labelledby="list-title">
+  <div class="list-head">
+    <h2 id="list-title">Өтінімдер тізімі</h2>
+    <form method="get" class="filters">
+      <div><label for="q">Іздеу</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Өтінім №, қызметкер немесе демалыс түрі" maxlength="120"></div>
+      <div><label for="status">Күй</label>
+        <select id="status" name="status">
+          <option value="">Барлық күй</option>
+          {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label for="type">Демалыс түрі</label>
+        <select id="type" name="type">
+          <option value="">Барлық түрі</option>
+          {% for leave_type in leave_types %}<option value="{{ leave_type.pk }}"{% if selected_type == leave_type.pk|stringformat:"s" %} selected{% endif %}>{{ leave_type.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="button secondary" type="submit">Сүзу</button>
+      {% if q or status or selected_type %}<a class="button neutral" href="{% url 'leave:list' %}">Тазарту</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-wrap" role="region" aria-label="Демалыс өтінімдерінің кестесі" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Өтінім</th><th scope="col">Демалыс мерзімі</th><th scope="col">Күн саны</th><th scope="col">Күй</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <th scope="row">
+              <a class="ticket-link" href="{% url 'leave:detail' item.pk %}">{{ item.balance.leave_type }}</a>
+              <span class="ticket-ref">#{{ item.pk }}{% if manager %} · {{ item.balance.employee.get_short_name }}{% endif %}</span>
+            </th>
+            <td class="date">{{ item.start_date|date:"d.m.Y" }} – {{ item.end_date|date:"d.m.Y" }}</td>
+            <td>{{ item.days }}</td>
+            <td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">Өтінімдер табылмады.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="editor">
+  {% if item %}
+    <a class="back" href="{% url 'leave:detail' item.pk %}">← Өтінім №{{ item.pk }}</a>
+  {% else %}
+    <a class="back" href="{% url 'leave:list' %}">← Өтінімдер</a>
+  {% endif %}
+  <header class="page-heading"><h1>{{ heading }}</h1></header>
+  <section class="card padded">
+    {% if review %}
+      <h2>{{ item.balance.employee.get_short_name }} · {{ item.balance.leave_type }}</h2>
+      <p class="prose">Сұралды <strong>{{ item.days }} күн</strong> · Қалғаны <strong>{{ item.balance.remaining_days }} күн</strong></p>
+      <hr>
+    {% endif %}
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form }}
+      {% if not review %}<p class="muted">Күн саны басталу және аяқталу күндерін қоса есептеледі.</p>{% endif %}
+      <div class="actions">
+        <button class="button primary" type="submit">{% if review %}Шешімді сақтау{% else %}Сақтау{% endif %}</button>
+        {% if item %}
+          <a class="button neutral" href="{% url 'leave:detail' item.pk %}">Артқа</a>
+        {% else %}
+          <a class="button neutral" href="{% url 'leave:list' %}">Артқа</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

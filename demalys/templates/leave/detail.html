@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Өтінім №{{ item.pk }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'leave:list' %}">← Өтінімдер</a>
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">ӨТІНІМ №{{ item.pk }}</p>
+    <h1>{{ item.balance.leave_type }}</h1>
+  </div>
+  {% if editable %}<a class="button secondary" href="{% url 'leave:edit' item.pk %}">Өңдеу</a>{% endif %}
+  {% if reviewable %}<a class="button primary" href="{% url 'leave:review' item.pk %}">Шешім қабылдау</a>{% endif %}
+</header>
+
+<div class="detail-grid">
+  <div>
+    <section class="card padded">
+      <h2>Демалыс мерзімі</h2>
+      <div class="prose">{{ item.start_date|date:"d.m.Y" }} – {{ item.end_date|date:"d.m.Y" }} · <strong>{{ item.days }} күнтізбелік күн</strong></div>
+      {% if item.note %}
+        <hr><h2>Қызметкердің түсіндірмесі</h2>
+        <div class="prose">{{ item.note|linebreaksbr }}</div>
+      {% endif %}
+    </section>
+    {% if item.decided_at %}
+      <section class="card padded history">
+        <h2>Басшының шешімі</h2>
+        <div class="prose"><strong>{{ item.get_status_display }}</strong> · {{ item.reviewer.get_short_name }} · {{ item.decided_at|date:"d.m.Y, H:i" }}</div>
+        {% if item.decision_note %}<div class="prose">{{ item.decision_note|linebreaksbr }}</div>{% endif %}
+      </section>
+    {% endif %}
+  </div>
+  <aside class="card padded metadata" aria-label="Өтінім деректері">
+    <h2>Өтінім деректері</h2>
+    <dl>
+      <div><dt>Күй</dt><dd><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></dd></div>
+      <div><dt>Қызметкер</dt><dd>{{ item.balance.employee.get_short_name }}</dd></div>
+      <div><dt>Ағымдағы демалыс қалдығы</dt><dd>{{ item.balance.remaining_days }} күн</dd></div>
+      <div><dt>Тіркелген уақыт</dt><dd>{{ item.created_at|date:"d.m.Y, H:i" }}</dd></div>
+    </dl>
+    {% if editable %}
+      <details>
+        <summary>Өтінімнің күшін жою</summary>
+        <p class="muted">Өтінім тізімде сақталады.</p>
+        <form method="post" action="{% url 'leave:cancel' item.pk %}">
+          {% csrf_token %}
+          <button class="button danger" type="submit">Күшін жоюды растау</button>
+        </form>
+      </details>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
