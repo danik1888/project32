@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Демалыс өтінімдері{% endblock %} · Demalys</title>
+  <link rel="stylesheet" href="{% static 'demalys.css' %}">
+</head>
+<body>
+  <a class="skip" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="{% url 'leave:list' %}">
+        <span class="brand-mark" aria-hidden="true">D</span> Demalys
+      </a>
+      {% if user.is_authenticated %}
+        <nav aria-label="Жоғарғы мәзір">
+          <a href="{% url 'leave:list' %}">Өтінімдер</a>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Әкімшілік</a>{% endif %}
+          <span class="account">{{ user.get_short_name }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}<button class="quiet" type="submit">Шығу</button>
+          </form>
+        </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main" class="shell main">
+    {% for message in messages %}
+      <div class="notice {{ message.tags }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
