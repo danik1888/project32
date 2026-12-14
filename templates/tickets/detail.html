@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Өтінім №{{ ticket.pk }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'tickets:list' %}">← Өтінімдер</a>
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">ӨТІНІМ №{{ ticket.pk }}</p>
+    <h1>{{ ticket.title }}</h1>
+  </div>
+  {% if editable %}<a class="button secondary" href="{% url 'tickets:edit' ticket.pk %}">Өңдеу</a>{% endif %}
+  {% if manageable %}<a class="button primary" href="{% url 'tickets:manage' ticket.pk %}">Басқару</a>{% endif %}
+</header>
+
+<div class="detail-grid">
+  <div>
+    <section class="card padded">
+      <h2>Мәселенің сипаттамасы</h2>
+      <div class="prose">{{ ticket.description|linebreaksbr }}</div>
+      {% if ticket.resolution %}
+        <hr><h2>Шешімі</h2>
+        <div class="prose">{{ ticket.resolution|linebreaksbr }}</div>
+      {% endif %}
+    </section>
+    <section class="card padded history">
+      <h2>Өтінім тарихы</h2>
+      <ul class="timeline">
+        {% for event in events %}
+        <li><strong>{{ event.get_action_display }}</strong> · {{ event.get_status_display }}
+          <span>{{ event.actor.get_short_name }} · {{ event.created_at|date:"d.m.Y, H:i" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+  <aside class="card padded metadata" aria-label="Өтінім деректері">
+    <h2>Өтінім деректері</h2>
+    <dl>
+      <div><dt>Күй</dt><dd><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span></dd></div>
+      <div><dt>Санат</dt><dd>{{ ticket.category }}</dd></div>
+      <div><dt>Басымдық</dt><dd>{{ ticket.get_priority_display }}</dd></div>
+      <div><dt>Автор</dt><dd>{{ ticket.author.get_short_name }}</dd></div>
+      <div><dt>Жауапты маман</dt><dd>{{ ticket.assignee.get_short_name|default:"Тағайындалмаған" }}</dd></div>
+      <div><dt>Тіркелген уақыт</dt><dd>{{ ticket.created_at|date:"d.m.Y, H:i" }}</dd></div>
+    </dl>
+    {% if editable %}
+      <details>
+        <summary>Өтінімнің күшін жою</summary>
+        <p class="muted">Өтінім әрекеттер тарихында сақталады.</p>
+        <form method="post" action="{% url 'tickets:cancel' ticket.pk %}">
+          {% csrf_token %}
+          <button class="button danger" type="submit">Күшін жоюды растау</button>
+        </form>
+      </details>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

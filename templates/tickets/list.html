@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Өтінімдер{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">IT-ҚОЛДАУ</p>
+    <h1>{% if specialist %}Барлық өтінімдер{% else %}Менің өтінімдерім{% endif %}</h1>
+    <p>{% if specialist %}Өтінімдерді қарап, орындалу күйін жаңартыңыз.{% else %}Техникалық ақауды тіркеп, оның орындалу күйін қадағалаңыз.{% endif %}</p>
+  </div>
+  {% if can_create %}<a class="button hero-button" href="{% url 'tickets:create' %}"><span aria-hidden="true">＋</span> Жаңа өтінім</a>{% endif %}
+</section>
+
+<dl class="stats">
+  <div class="card stat"><dt>Барлығы</dt><dd>{{ total }}</dd></div>
+  <div class="card stat"><dt><span class="dot open"></span> Жаңа</dt><dd>{{ opened }}</dd></div>
+  <div class="card stat"><dt><span class="dot working"></span> Орындалуда</dt><dd>{{ working }}</dd></div>
+  <div class="card stat"><dt><span class="dot closed"></span> Жабылды</dt><dd>{{ closed }}</dd></div>
+</dl>
+
+<section class="card listing" aria-labelledby="list-title">
+  <div class="list-head">
+    <h2 id="list-title">Өтінімдер тізімі</h2>
+    <form method="get" class="filters">
+      <div><label for="q">Іздеу</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Тақырып, сипаттама немесе №" maxlength="120"></div>
+      <div><label for="status">Күй</label>
+        <select id="status" name="status">
+          <option value="">Барлық күй</option>
+          {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label for="category">Санат</label>
+        <select id="category" name="category">
+          <option value="">Барлық санат</option>
+          {% for item in categories %}<option value="{{ item.pk }}"{% if category == item.pk|stringformat:"s" %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="button secondary" type="submit">Сүзу</button>
+      {% if q or status or category %}<a class="button neutral clear" href="{% url 'tickets:list' %}">Тазарту</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-wrap" role="region" aria-label="Өтінімдер кестесі" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Өтінім</th><th scope="col">Санат</th><th scope="col">Басымдық</th><th scope="col">Күй</th><th scope="col">Жаңартылған</th></tr></thead>
+      <tbody>
+        {% for ticket in tickets %}
+          <tr>
+            <th scope="row">
+              <a class="ticket-link" href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a>
+              <span class="ticket-ref">#{{ ticket.pk }}{% if specialist %} · {{ ticket.author.get_short_name }}{% endif %}</span>
+            </th>
+            <td>{{ ticket.category }}</td>
+            <td><span class="priority {{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+            <td><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+            <td class="date">{{ ticket.updated_at|date:"d.m.Y, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="empty">Өтінімдер табылмады.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
