@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Кіру{% endblock %}
+{% block content %}
+<section class="card auth">
+  <div class="brand-mark auth-mark" aria-hidden="true">Q</div>
+  <h1>Жүйеге кіру</h1>
+  <p class="muted">IT-қолдау өтінімдерін тіркеу және қарау.</p>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="button primary" type="submit">Кіру</button>
+  </form>
+</section>
+{% endblock %}
